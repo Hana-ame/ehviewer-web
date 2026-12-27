@@ -1,0 +1,16 @@
+{
+  "name": "ehviewer-pwa",
+  "version": "1.0.0",
+  "description": "Pure frontend PWA replicating Hana-ame/EhViewer Material Design 2 UX and backend protocol",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:verbose": "node --test --test-reporter=spec tests/*.test.mjs",
+    "serve": "node -e \"import('http').then(({default:h})=>import('fs').then(({default:f})=>import('path').then(({default:p})=>{const m={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml'};h.createServer((q,s)=>{let u=decodeURIComponent((q.url||'/').split('?')[0]);if(u==='/')u='/index.html';const fp=p.join(process.cwd(),u);if(f.existsSync(fp)&&f.statSync(fp).isFile()){s.writeHead(200,{'Content-Type':m[p.extname(fp)]||'application/octet-stream'});f.createReadStream(fp).pipe(s);}else{s.writeHead(404);s.end('Not Found');}}).listen(8080,()=>console.log('EhViewer PWA running at http://localhost:8080'));})));\""
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "GPL-3.0-or-later"
+}

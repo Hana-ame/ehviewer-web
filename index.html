@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#009688" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EhViewer" />
+  <meta name="description" content="Material Design 2 纯前端 EhViewer PWA，对接 Hana-ame/EhViewer 代理后端" />
+  <title>EhViewer PWA</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/app.css" />
+</head>
+<body>
+  <div id="app" class="eh-app">
+    <!-- Left Navigation Drawer Backdrop & Drawer -->
+    <div id="drawer-backdrop" class="eh-backdrop" aria-hidden="true"></div>
+    <aside id="left-drawer" class="eh-drawer eh-drawer-left" aria-label="主导航菜单">
+      <div class="eh-drawer-header">
+        <div class="eh-drawer-avatar" id="drawer-avatar">Eh</div>
+        <div class="eh-drawer-user">
+          <div class="eh-drawer-username" id="drawer-username">游客模式</div>
+          <div class="eh-drawer-endpoint" id="drawer-endpoint">ex.4545810.xyz</div>
+        </div>
+        <button id="btn-site-switch" class="eh-chip-btn" title="切换站点">E-Hentai</button>
+      </div>
+      <nav class="eh-drawer-nav" id="left-drawer-nav">
+        <button class="eh-nav-item active" data-route="home"><span class="eh-nav-ico">🏠</span><span>首页</span></button>
+        <button class="eh-nav-item" data-route="subscription"><span class="eh-nav-ico">🔔</span><span>订阅</span></button>
+        <button class="eh-nav-item" data-route="popular"><span class="eh-nav-ico">🔥</span><span>热门</span></button>
+        <div class="eh-drawer-divider"></div>
+        <button class="eh-nav-item" data-route="favorites"><span class="eh-nav-ico">❤️</span><span>收藏</span></button>
+        <button class="eh-nav-item" data-route="history"><span class="eh-nav-ico">🕒</span><span>历史</span></button>
+        <button class="eh-nav-item" data-route="downloads"><span class="eh-nav-ico">⬇️</span><span>下载</span></button>
+        <div class="eh-drawer-divider"></div>
+        <button class="eh-nav-item" data-route="settings"><span class="eh-nav-ico">⚙️</span><span>设置</span></button>
+      </nav>
+      <div class="eh-drawer-footer">
+        <button id="btn-install-pwa" class="eh-btn eh-btn-primary eh-hidden">安装为 PWA 应用</button>
+        <div class="eh-drawer-status" id="drawer-network-status">在线</div>
+      </div>
+    </aside>
+
+    <!-- Right Quick-Search Drawer -->
+    <aside id="right-drawer" class="eh-drawer eh-drawer-right" aria-label="快速搜索">
+      <div class="eh-right-drawer-header">
+        <h3>快速搜索</h3>
+        <button id="btn-add-quicksearch" class="eh-icon-btn" title="保存当前搜索">＋</button>
+      </div>
+      <div id="quicksearch-list" class="eh-quicksearch-list"></div>
+    </aside>
+
+    <!-- Main Stage Container -->
+    <div id="stage" class="eh-stage">
+      <!-- Floating Material Design 2 Search Bar (List Scenes) -->
+      <header id="search-bar-container" class="eh-search-bar-wrap">
+        <div class="eh-search-bar" id="search-bar">
+          <button id="btn-menu" class="eh-icon-btn" aria-label="打开菜单">☰</button>
+          <input id="search-input" type="search" class="eh-search-input" placeholder="搜索 E-Hentai..." autocomplete="off" />
+          <button id="btn-clear-search" class="eh-icon-btn eh-hidden" aria-label="清空搜索">✕</button>
+          <button id="btn-search-expand" class="eh-icon-btn" title="展开分类与高级搜索" aria-label="高级搜索">▾</button>
+          <button id="btn-view-mode" class="eh-icon-btn" title="切换视图（瀑布流/网格/列表）" aria-label="切换视图">▦</button>
+          <button id="btn-quicksearch-open" class="eh-icon-btn" title="快速搜索侧栏" aria-label="快速搜索">⚡</button>
+          <div id="search-suggest" class="eh-search-suggest eh-hidden" role="listbox" aria-label="搜索历史、快速搜索与标签补全"></div>
+        </div>
+
+        <!-- Expandable Search Panel -->
+        <div id="search-panel" class="eh-search-panel eh-hidden">
+          <div class="eh-search-mode-tabs">
+            <button class="eh-tab-btn active" data-search-tab="normal">普通搜索</button>
+            <button class="eh-tab-btn" data-search-tab="image">以图搜图 (SHA-1)</button>
+            <button class="eh-tab-btn" data-search-tab="combo">组合搜索</button>
+          </div>
+          <div id="search-tab-normal">
+            <div class="eh-search-mode-row" id="search-mode-row" role="radiogroup" aria-label="搜索模式">
+              <label class="eh-mode-pill"><input type="radio" name="search-mode" value="normal" checked /> 普通搜索</label>
+              <label class="eh-mode-pill"><input type="radio" name="search-mode" value="subscription" /> 订阅搜索</label>
+              <label class="eh-mode-pill"><input type="radio" name="search-mode" value="uploader" /> 指定上传者</label>
+              <label class="eh-mode-pill"><input type="radio" name="search-mode" value="tag" /> 指定标签</label>
+              <button type="button" id="btn-search-mode-help" class="eh-icon-btn eh-search-mode-help" title="搜索模式说明" aria-label="搜索模式说明">❓</button>
+            </div>
+            <div id="search-mode-hint" class="eh-mode-hint eh-hidden"></div>
+            <div class="eh-category-grid" id="search-category-grid"></div>
+            <label class="eh-adv-toggle">
+              <input type="checkbox" id="chk-adv-search" />
+              <span>启用高级搜索选项</span>
+            </label>
+            <div id="adv-search-box" class="eh-adv-box eh-hidden">
+              <div class="eh-adv-checks">
+                <label><input type="checkbox" id="adv-sh" /> 显示已删除画廊 (f_sh)</label>
+                <label><input type="checkbox" id="adv-sto" /> 仅显示含种子画廊 (f_sto)</label>
+                <label><input type="checkbox" id="adv-sfl" /> 禁用默认语言过滤 (f_sfl)</label>
+                <label><input type="checkbox" id="adv-sfu" /> 禁用默认上传者过滤 (f_sfu)</label>
+                <label><input type="checkbox" id="adv-sft" /> 禁用默认标签过滤 (f_sft)</label>
+              </div>
+              <div class="eh-adv-row">
+                <label>最低评分
+                  <select id="adv-min-rating">
+                    <option value="-1">不限</option>
+                    <option value="2">2 星及以上</option>
+                    <option value="3">3 星及以上</option>
+                    <option value="4">4 星及以上</option>
+                    <option value="5">5 星</option>
+                  </select>
+                </label>
+                <label>页数范围
+                  <div class="eh-page-range">
+                    <input type="number" id="adv-page-from" min="1" placeholder="起" />
+                    <span>-</span>
+                    <input type="number" id="adv-page-to" min="1" placeholder="止" />
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div id="search-tab-image" class="eh-hidden">
+            <div class="eh-image-search-box">
+              <input type="text" id="input-image-hash" class="eh-input" placeholder="输入图片 SHA-1 哈希值或选择本地图片计算..." />
+              <input type="file" id="input-image-file" accept="image/*" />
+            </div>
+          </div>
+          <div id="search-tab-combo" class="eh-hidden">
+            <textarea id="input-combo-queries" class="eh-input" rows="3" placeholder="每行一个搜索条件，多个条件的结果会合并去重（SXJ 绿E 多标签搜索组合页面）&#10;例如：language:chinese&#10;other:full color"></textarea>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px">每个条件各取首页结果，按 GID 合并去重后显示在同一页面；点击结果上方的条件标签可单独搜索该条件。</div>
+          </div>
+          <div class="eh-search-panel-actions">
+            <button id="btn-search-reset" class="eh-btn eh-btn-text">重置条件</button>
+            <button id="btn-search-submit" class="eh-btn eh-btn-primary">开始搜索</button>
+          </div>
+          <div id="search-history-chips" class="eh-search-history"></div>
+        </div>
+      </header>
+
+      <!-- Secondary Toolbar (Detail / Settings / Comments) -->
+      <header id="sub-toolbar" class="eh-sub-toolbar eh-hidden">
+        <button id="btn-back" class="eh-icon-btn" aria-label="返回">←</button>
+        <h1 id="sub-toolbar-title" class="eh-sub-title"></h1>
+        <div id="sub-toolbar-actions" class="eh-sub-actions"></div>
+      </header>
+
+      <!-- Scene Root -->
+      <main id="scene-root" class="eh-scene-root" role="main"></main>
+
+      <!-- Floating Action Button Stack (Refresh + Jump) -->
+      <div id="fab-stack" class="eh-fab-stack">
+        <button id="fab-jump" class="eh-fab eh-fab-mini" title="跳转页码/日期">⤴</button>
+        <button id="fab-refresh" class="eh-fab" title="刷新列表">↻</button>
+      </div>
+    </div>
+
+    <!-- Fullscreen Reader Overlay -->
+    <section id="reader-overlay" class="eh-reader eh-hidden" aria-label="画廊阅读器"></section>
+
+    <!-- Modal Dialog / Bottom Sheet Host -->
+    <div id="modal-root" class="eh-modal-root eh-hidden" role="dialog" aria-modal="true"></div>
+
+    <!-- Snackbar Toast Host -->
+    <div id="snackbar-root" class="eh-snackbar-root" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

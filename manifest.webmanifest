@@ -1,0 +1,60 @@
+{
+  "id": "./",
+  "name": "EhViewer PWA",
+  "short_name": "EhViewer",
+  "description": "Material Design 2 纯前端 PWA，完整复刻 Hana-ame/EhViewer 操作习惯、阅读器与代理后端协议",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#009688",
+  "background_color": "#121212",
+  "lang": "zh-CN",
+  "categories": ["books", "entertainment", "comics"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "热门画廊",
+      "short_name": "热门",
+      "url": "./index.html#popular",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "我的收藏",
+      "short_name": "收藏",
+      "url": "./index.html#favorites",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "离线下载",
+      "short_name": "下载",
+      "url": "./index.html#downloads",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "浏览历史",
+      "short_name": "历史",
+      "url": "./index.html#history",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
